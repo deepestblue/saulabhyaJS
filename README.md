@@ -84,6 +84,12 @@ Optionally, `transliterate` also takes an `options` parameter. The supported opt
 * Lint with `npm run lint`.
 * Coverage: `npm run coverage` generates text summary. Coverage data is stored in `.nyc_output/`.
 * When changing the public API, update the TypeScript declarations in `src/saulabhya.d.ts` to match.
+* To release a new version:
+    1. Set `version` in `package.json` to the new version, and commit that change on its own with the message `v<version>`, such as `v0.8.4`.
+    2. Tag that commit with `git tag v<version>`.
+    3. Push the commit and the tag with `git push origin main v<version>`.
+    4. Create the release with `gh release create v<version> --repo deepestblue/saulabhyaJS --verify-tag --title v<version> --notes "TBD"`.
+    5. Edit the release on GitHub, replacing `TBD` with a short summary of what changed for users and a “Full Changelog” link.
 
 ## History
 
