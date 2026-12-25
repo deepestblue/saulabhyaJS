@@ -47,6 +47,7 @@ const scriptsData = {
             ["ē", "𑌏",], ["ai", "𑌐",],
             ["ō", "𑌓",], ["au", "𑌔",],
             ["Ω", "𑍐",],
+            ["gͫ", "𑍞",], ["gͫ̄", "𑍟",],
         ],),
         vowelMarks: new Map([
             ["a", "",], ["ā", "𑌾",],
@@ -65,7 +66,6 @@ const scriptsData = {
         modifiers: new Map([
             ["m̐", "𑌁",], ["ṁ", "𑌂",], ["ḥ", "𑌃",],
             ["ẖ", "ᳲ",], ["ḫ", "ᳲ",],
-            ["gͫ", "𑍞",], ["gͫ̄", "𑍟",],
         ],),
         vedicAccentMarks: {
             yajurveda: new Map([
@@ -217,6 +217,7 @@ const scriptsData = {
             ["ē", "ए",], ["ai", "ऐ",],
             ["ō", "ओ",], ["au", "औ",],
             ["Ω", "ॐ",],
+            ["gͫ", "ꣳ",], ["gͫ̄", "ꣴ",],
         ],),
         vowelMarks: new Map([
             ["a", "",], ["ā", "ा",],
@@ -235,7 +236,6 @@ const scriptsData = {
         modifiers: new Map([
             ["m̐", "ँ",], ["ṁ", "ं",], ["ḥ", "ः",],
             ["ẖ", "ᳵ",], ["ḫ", "ᳶ",],
-            ["gͫ", "ꣳ",], ["gͫ̄", "ꣴ",],
         ],),
         vedicAccentMarks: {
             yajurveda: new Map([
@@ -562,13 +562,25 @@ const brahmicToLatin = (otherScript, scriptData, sourceText, options,) => {
             ...scriptData.consonants.values(),
         ];
         sourceText = sourceText.replace(
-            regex(`(${anyOfArray(letters,)})($${disjunctor}[^${udattaMark}${marks}])`,),
-            (_unused, p1, p2,) => `${p1}${udattaMark}${p2}`,
+            regex(`${anyOfArray(letters,)}(?![${udattaMark}${marks}])`,),
+            match => `${match}${udattaMark}`,
+        );
+
+        // The anudatta accent is unmarked in Latin, so it can be represented only as the sole mark on a letter. Anywhere else, its mark is left in place, to be reported as stray.
+        sourceText = sourceText.replace(
+            regex(`(${anyOfArray(letters,)})${scriptData.accentMarks.get("",)}(?![${marks}])`,),
+            (_unused, p1,) => p1,
+        );
+
+        // Other accents
+        const accentMarks = Array.from(scriptData.accentMarks.values().filter(x => x !== "" && x !== scriptData.accentMarks.get("",),),).join(disjunctor,);
+        sourceText = sourceText.replace(
+            regex(`(${anyOfArray(lettersAndModifiers,)})((?:${accentMarks})+)`,),
+            (_unused, p1, p2,) => `${p1}${p2.replace(regex(accentMarks,), mark => scriptData.brahmicToLatin[mark],)}`,
         );
     }
 
-    if (options?.vedicAccents) {
-        // Other accents
+    if (options?.vedicAccents === "samaveda") {
         const accentMarks = Array.from(scriptData.accentMarks.values().filter(x => x !== "",),).join(disjunctor,);
         sourceText = sourceText.replace(
             regex(`(${anyOfArray(lettersAndModifiers,)})((?:${accentMarks})+)`,),
@@ -749,15 +761,16 @@ const latinToBrahmic = (otherScript, scriptData, sourceText, options,) => {
 
     // We need to first sweep through and xlit all diphthong non‐consequents. Otherwise “aū” will be transliterated as a diphthong followed by a macron.
     const vowels1 = Array.from(scriptData.vowels.keys(),).filter(x => ! diphthongsAndConstituents.includes(x,),)
-        .sort().reverse().join(disjunctor,);
+        .sort().reverse();
 
     // Sort + reverse ensures greediness, i.e. ṅ is thought of as one unit and the n isnʼt xlitted separately.
     const consonants = Array.from(scriptData.consonants.keys(),).sort().reverse().join(disjunctor,);
     sourceText = sourceText.replace(
-        regex(`(${consonants})(${vowels1})`,),
+        regex(`(${consonants})(${vowels1.filter(x => scriptData.vowelMarks.has(x,),).join(disjunctor,)})`,), // A “vowel” without a vowel mark, such as Ω, stays a separate letter after a consonant.
+
         (_unused, p1, p2,) => `${scriptData.consonants.get(p1,)}${scriptData.vowelMarks.get(p2,)}`,
     );
-    sourceText = sourceText.replace(regex(vowels1,), match => scriptData.vowels.get(match,),);
+    sourceText = sourceText.replace(regex(vowels1.join(disjunctor,),), match => scriptData.vowels.get(match,),);
 
     // Diphthongs and their constituents are in phase 2.
     const vowels2 = diphthongsAndConstituents.sort().reverse().join(disjunctor,);

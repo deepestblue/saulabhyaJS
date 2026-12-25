@@ -867,6 +867,10 @@ QUnit.module("Vsn", () => {
                     "𑌮𑌦𑌨", "𑌪𑌾𑌵𑌨", "𑌤𑌦𑍇𑌵", "𑌰𑌚𑌨𑌾",
                     "𑌵𑌾𑌰𑌾𑌹", "𑌸𑌾𑌧𑌨𑌾", "𑌶𑌲𑌾𑌕𑌾", "𑌵𑌾𑌰𑌾𑌹𑍀",
                     "𑌕𑍍\u{200C}𑌕॒", "𑌕𑍍\u{200C}𑌕", "𑌕𑍍\u{200C}𑌕᳴", "𑌕𑍍\u{200C}𑌕॑",
+                    "𑌹॒𑍞॒", "𑌹॒𑍞", "𑌹॒𑍞᳴", "𑌹॒𑍞॑",
+                    "𑌹𑌾𑍟॒", "𑌹𑌾𑍟", "𑌹𑌾𑍟᳴", "𑌹𑌾𑍟॑",
+                    "𑌕𑍍𑍞॒", "𑌕𑍍𑍞", "𑌕𑍍𑍞᳴", "𑌕𑍍𑍞॑",
+                    "𑌕𑍍𑍐॒", "𑌕𑍍𑍐", "𑌕𑍍𑍐᳴", "𑌕𑍍𑍐॑",
                 ],
                 Deva: [
                     "ॐ॒", "ॐ", "ॐ॑", "ॐ᳚",
@@ -884,6 +888,10 @@ QUnit.module("Vsn", () => {
                     "मदन", "पावन", "तदेव", "रचना",
                     "वाराह", "साधना", "शलाका", "वाराही",
                     "क्\u{200C}क॒", "क्\u{200C}क", "क्\u{200C}क॑", "क्\u{200C}क᳚",
+                    "ह॒ꣳ॒", "ह॒ꣳ", "ह॒ꣳ॑", "ह॒ꣳ᳚",
+                    "हाꣴ॒", "हाꣴ", "हाꣴ॑", "हाꣴ᳚",
+                    "क्ꣳ॒", "क्ꣳ", "क्ꣳ॑", "क्ꣳ᳚",
+                    "क्ॐ॒", "क्ॐ", "क्ॐ॑", "क्ॐ᳚",
                 ],
                 Latn: [
                     "Ω", "Ώ", "Ὼ", "Ω̏",
@@ -901,6 +909,10 @@ QUnit.module("Vsn", () => {
                     "mádáná", "pā́váná", "tádḗvá", "rácánā́",
                     "vā́rā́há", "sā́dhánā́", "śálā́kā́", "vā́rā́hī́",
                     "k\u{200C}ka", "k\u{200C}ká", "k\u{200C}kà", "k\u{200C}kȁ",
+                    "hagͫ", "hagͫ́", "hagͫ̀", "hagͫ̏",
+                    "hā́gͫ̄", "hā́gͫ̄́", "hā́gͫ̄̀", "hā́gͫ̄̏",
+                    "kgͫ", "kgͫ́", "kgͫ̀", "kgͫ̏",
+                    "kΩ", "kΏ", "kῺ", "kΩ̏",
                 ],
             };
             scripts.forEach(script => {
@@ -965,7 +977,7 @@ QUnit.module("Vsn", () => {
 `,
                 Latn: `
 Ώ tácchaym̐yṓrā́vr̥̀ṇī́máhḗ । gātúym̐yajñā́yà । gātúym̐yajñápàtáyḗ । daívī̏ svastíràstú náḥ । svastírmā́nùṣḗbhyáḥ । ūrdhváñjìgā́tú bhḗṣajám । śánnṑ ástú dvipádē̏ । śáñcátùṣpádḗ ॥ Ώ śā́ntiśśā́ntiśśā́ntìḥ ॥
-púrùṣá ēvḗdágͫ sárvám̏ । átō jyā́yā́gͫ̄̀śca pū́rùṣáḥ ।
+púrùṣá ēvḗdágͫ́ sárvám̏ । átō jyā́yā́gͫ̄̀śca pū́rùṣáḥ ।
 `,
             };
 
@@ -993,6 +1005,12 @@ púrùṣá ēvḗdágͫ sárvám̏ । átō jyā́yā́gͫ̄̀ś
                     textWithPunctuationAndSpacing.Gran,
                 );
             },);
+            QUnit.test("Gran → Deva keeps the anudatta after a Vedic anusvara", t => {
+                t.deepEqual(
+                    transliterate("Gran", "Deva", "𑌪𑍍𑌰𑌤𑌿॒𑌗𑍍𑌰𑌹॒𑍟॒", { vedicAccents: "yajurveda", },),
+                    "प्रति॒ग्रह॒ꣴ॒",
+                );
+            },);
         },);
 
         QUnit.module("errors", () => {
@@ -1001,6 +1019,17 @@ púrùṣá ēvḗdágͫ sárvám̏ । átō jyā́yā́gͫ̄̀ś
                     () => transliterate("Gran", "Latn", "𑌅𑍨", { vedicAccents: "yajurveda", },),
                     err => err instanceof Error && /^Unknown Gran character/v.test(err.message,),
                 );
+            },);
+            QUnit.module("an anudatta that isnʼt the sole mark on a letter", () => {
+                ["𑌦𑍁᳴𑌰𑌾𑌧॒𑌰𑍍𑌷𑌾𑌂॒", "𑌕𑌁॒", "𑌕𑌃॒", "𑌕ᳲ॒𑌕", "𑌕𑍍॒", "𑌕॒॒", "𑌕॒᳴",].forEach(text => {
+                    QUnit.test(text, t => {
+                        t.throws(
+                            () => transliterate("Gran", "Deva", text, { vedicAccents: "yajurveda", },),
+                            err => err instanceof Error &&
+                                /^Unknown Gran character combination: .*॒\.$/v.test(err.message,),
+                        );
+                    },);
+                },);
             },);
             QUnit.test("join control between a letter and its accent mark", t => {
                 t.throws(
